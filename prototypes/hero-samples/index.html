@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A&M Service – Hero-Entwürfe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;background:#0e1220;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+  .stage{position:relative;height:100vh;overflow:hidden}
+  .scene{position:absolute;inset:0;width:100%;height:100%}
+  .nav{position:absolute;z-index:5;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:28px 56px}
+  .logo{font-weight:500;font-size:22px;letter-spacing:.14em}
+  .links{display:flex;gap:34px;font-size:15px;opacity:.85}
+  .btn{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#151826;padding:12px 20px;border-radius:2px;font-size:12px}
+  .btn::before{content:"";width:6px;height:6px;background:#151826}
+  .tag{color:#f2b134}
+  .tabs{position:fixed;z-index:50;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:rgba(0,0,0,.55);padding:6px;border-radius:999px;font-size:13px}
+  .tabs a{padding:7px 14px;border-radius:999px}
+  .tabs a.on{background:#fff;color:#111}
+  [data-v]{display:none}
+  /* intro rise */
+  @keyframes rise{from{transform:translateY(40%);opacity:0}to{transform:none;opacity:1}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .rise{animation:rise 1.6s cubic-bezier(.3,.15,.2,1) both .3s}
+  .fade{animation:fade 1s ease both 1.2s}
+  @media (prefers-reduced-motion:reduce){.rise,.fade{animation:none}}
+
+  /* V1 depth headline */
+  .v1-word{font-weight:200;font-size:21vw;line-height:1;letter-spacing:-.02em;fill:#fff}
+  .v1-copy{position:absolute;z-index:4;left:56px;bottom:56px;max-width:420px}
+  .v1-copy h2{font-weight:300;font-size:30px;line-height:1.1;margin-bottom:14px}
+  .v1-copy p{font-size:12px;opacity:.8;margin-bottom:22px;line-height:1.6}
+
+  /* V2 line + nodes */
+  .v2-line{position:absolute;z-index:4;left:0;right:0;top:52%;height:1px;background:rgba(255,255,255,.7)}
+  .v2-items{position:absolute;z-index:4;left:6%;right:4%;top:calc(52% + 34px);display:grid;grid-template-columns:1fr 1fr 1fr 1.6fr;align-items:start}
+  .v2-it{position:relative;font-weight:300;font-size:22px;opacity:.85}
+  .v2-it small{font-size:10px;opacity:.6;margin-right:8px;vertical-align:top}
+  .v2-it::before{content:"";position:absolute;left:0;top:-38px;width:5px;height:5px;background:#fff}
+  .v2-it.on{opacity:1}
+  .v2-it.on b{display:block;font-weight:300;font-size:64px;line-height:1;margin:-6px 0 22px}
+  .v2-it.on::before{width:14px;height:14px;top:-42px;border:1px solid #fff;background:transparent;box-shadow:inset 0 0 0 4px #0e1220,inset 0 0 0 8px #fff}
+  .v2-it.on p{font-size:11px;line-height:1.7;margin-bottom:20px;opacity:.85}
+  .shade{position:absolute;inset:0;z-index:3;background:linear-gradient(to bottom,rgba(10,12,24,0) 40%,rgba(10,12,24,.65))}
+
+  /* V3 split */
+  .v3{display:grid;grid-template-columns:1fr 1.25fr;gap:48px;align-items:center;height:100%;padding:120px 56px 56px;background:#11162a}
+  .v3 h1{font-weight:300;font-size:64px;line-height:1.02;margin:18px 0 24px}
+  .v3 p{font-size:16px;line-height:1.6;opacity:.75;max-width:440px;margin-bottom:34px}
+  .v3 .frame{position:relative;height:100%;max-height:640px;border-radius:4px;overflow:hidden}
+  .v3 .stats{display:flex;gap:40px;margin-top:56px;border-top:1px solid rgba(255,255,255,.15);padding-top:22px}
+  .v3 .stats b{display:block;font-weight:300;font-size:34px}
+  .v3 .stats span{font-size:11px;opacity:.6}
+</style>
+</head>
+<body>
+
+<!-- ========= shared scene: dusk construction site (placeholder for the real photo + video) ========= -->
+<template id="sceneTpl">
+<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3352"/><stop offset=".45" stop-color="#4d4f72"/>
+      <stop offset=".62" stop-color="#9a7b84"/><stop offset=".7" stop-color="#d79a72"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3029"/><stop offset="1" stop-color="#14110f"/>
+    </linearGradient>
+    <linearGradient id="yel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e7ab2e"/><stop offset="1" stop-color="#8a5d12"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <!-- far tree / field line -->
+  <path d="M0 610 L1600 600 L1600 640 L0 650Z" fill="#232a22"/>
+  <!-- headline slot (V1 puts the word here, BEHIND the machine) -->
+  <g class="behind"></g>
+  <!-- ground + trench -->
+  <path d="M0 640 L1600 620 L1600 900 L0 900Z" fill="url(#ground)"/>
+  <path d="M260 900 L560 690 L1600 675 L1600 720 L640 735 L420 900Z" fill="#0d0b0a" opacity=".85"/>
+  <!-- pipe -->
+  <path d="M600 668 L1600 650 L1600 678 L600 690Z" fill="#26292f"/>
+  <path d="M600 668 L1600 650 L1600 656 L600 673Z" fill="#6b6f78" opacity=".6"/>
+  <!-- excavator: tracks, body, cab, boom, stick, bucket -->
+  <g>
+    <rect x="760" y="610" width="300" height="46" rx="20" fill="#1b1b1d"/>
+    <path d="M780 560 L1040 560 L1050 612 L770 612Z" fill="url(#yel)"/>
+    <path d="M930 470 L1010 470 L1022 562 L925 562Z" fill="#2a2a2e"/>
+    <path d="M940 482 L1002 482 L1010 540 L936 540Z" fill="#59657a" opacity=".55"/>
+    <path d="M800 566 L835 548 L700 300 L668 316Z" fill="url(#yel)"/>
+    <path d="M668 316 L700 300 L600 560 L572 548Z" fill="url(#yel)"/>
+    <path d="M560 540 L626 556 L612 626 L548 612Z" fill="#2b2620"/>
+  </g>
+  <rect width="1600" height="900" fill="#0b0d1a" opacity=".25"/>
+</svg>
+</template>
+
+<!-- ========= V1: depth headline ========= -->
+<section class="stage" data-v="1">
+  <div class="sceneHost" data-word="TIEFBAU"></div>
+  <header class="nav fade"><span class="logo">A&amp;M</span>
+    <nav class="links"><a>Leistungen</a><a>Projekte</a><a>Über uns</a><a>Kontakt</a></nav>
+    <a class="btn mono">Angebot anfragen</a></header>
+  <div class="v1-copy fade">
+    <h2>Saubere Baustellen.<br>Solider Tiefbau.</h2>
+    <p class="mono">Baustellenreinigung · Tiefbau · weitere Leistungen</p>
+    <a class="btn mono">Leistungen entdecken</a>
+  </div>
+</section>
+
+<!-- ========= V2: line + numbered nodes (your screenshot) ========= -->
+<section class="stage" data-v="2">
+  <div class="sceneHost"></div>
+  <div class="shade"></div>
+  <header class="nav fade"><span class="logo">A&amp;M</span><a class="btn mono">Angebot anfragen</a></header>
+  <div class="v2-line fade"></div>
+  <div class="v2-items fade">
+    <div class="v2-it"><small>01</small>Reinigung</div>
+    <div class="v2-it"><small>02</small>Erdarbeiten</div>
+    <div class="v2-it"><small>03</small>Entsorgung</div>
+    <div class="v2-it on"><small>04</small><b>Tiefbau</b>
+      <p class="mono">Präzise Arbeit<br>unter der Oberfläche</p>
+      <a class="btn mono">Entdecken</a></div>
+  </div>
+</section>
+
+<!-- ========= V3: split ========= -->
+<section class="stage" data-v="3">
+  <header class="nav"><span class="logo">A&amp;M</span>
+    <nav class="links"><a>Leistungen</a><a>Projekte</a><a>Über uns</a><a>Kontakt</a></nav>
+    <a class="btn mono">Angebot anfragen</a></header>
+  <div class="v3">
+    <div class="fade">
+      <span class="mono tag">A&amp;M Service</span>
+      <h1>Baustellen&shy;reinigung<br>und Tiefbau<br>aus einer Hand.</h1>
+      <p>Platzhaltertext: kurze Beschreibung, was A&amp;M macht und für wen.</p>
+      <a class="btn mono">Angebot anfragen</a>
+      <div class="stats">
+        <div><b>XX</b><span class="mono">Jahre</span></div>
+        <div><b>XXX</b><span class="mono">Projekte</span></div>
+        <div><b>XX</b><span class="mono">Mitarbeiter</span></div>
+      </div>
+    </div>
+    <div class="frame"><div class="sceneHost"></div></div>
+  </div>
+</section>
+
+<nav class="tabs"><a href="?v=1">1 · Tiefen-Headline</a><a href="?v=2">2 · Linie + Punkte</a><a href="?v=3">3 · Split</a></nav>
+
+<script>
+  const v = new URLSearchParams(location.search).get('v') || '1';
+  document.querySelector(`[data-v="${v}"]`).style.display = 'block';
+  document.querySelectorAll('.tabs a')[+v - 1].classList.add('on');
+  const tpl = document.getElementById('sceneTpl');
+  document.querySelectorAll(`[data-v="${v}"] .sceneHost`).forEach(h => {
+    h.appendChild(tpl.content.cloneNode(true));
+    if (h.dataset.word) {
+      // the word is inserted BEFORE the ground + excavator, so the machine stands in front of it
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t.setAttribute('x', '800'); t.setAttribute('y', '640');
+      t.setAttribute('text-anchor', 'middle'); t.setAttribute('textLength', '1480');
+      t.setAttribute('class', 'v1-word rise'); t.style.fontSize = '330px';
+      t.textContent = h.dataset.word;
+      h.querySelector('.behind').appendChild(t);
+    }
+  });
+</script>
+</body>
+</html>
