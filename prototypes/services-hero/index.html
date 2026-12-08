@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A&M Service – Leistungen</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#111;--blue:#2f63ff;--giant:#e9e9e9;--u:1px;--edge-px:60vh;--ph:0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#fff;color:var(--ink);font-family:Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+  a{color:inherit;text-decoration:none}
+
+  .track{position:relative;background:#fff}
+  .nav{position:absolute;z-index:10;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(26*var(--u)) calc(40*var(--u))}
+  .logo{font-weight:600;font-size:calc(30*var(--u));letter-spacing:-.06em}
+  .nav .r{display:flex;align-items:center;gap:calc(34*var(--u));font-weight:500;font-size:max(11px,calc(10*var(--u)));text-transform:uppercase;letter-spacing:.1em}
+  .pill{border:1px solid currentColor;border-radius:999px;padding:calc(11*var(--u)) calc(20*var(--u))}
+
+  .scene{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:linear-gradient(#fff var(--bgline,80%),#111 var(--bgline,80%))}
+  video{position:absolute;display:block;background:#fff}
+  .giant{position:absolute;left:0;top:0;font-family:Anton,sans-serif;font-size:calc(330*var(--u));line-height:.8;color:var(--giant);white-space:nowrap;mix-blend-mode:darken;will-change:transform;pointer-events:none}
+  .speed{position:absolute;left:calc(26*var(--u));top:calc(52*var(--u));font-family:"JetBrains Mono",monospace;font-size:max(10px,calc(10.5*var(--u)));letter-spacing:.06em;opacity:var(--ph);transition:opacity .4s}
+
+  .band{position:absolute;left:0;right:0;top:var(--edge-px);bottom:0;color:#fff}
+  .strip{position:absolute;left:0;top:calc(76*var(--u));display:flex;gap:calc(120*var(--u));will-change:transform;white-space:nowrap}
+  .lead{display:flex;gap:calc(64*var(--u));align-items:flex-start}
+  .lead h2{font-family:Anton,sans-serif;font-weight:400;font-size:calc(64*var(--u));line-height:.98}
+  .lead h2 span{color:var(--blue)}
+  .lead .cols{width:calc(250*var(--u));white-space:normal;display:flex;flex-direction:column;gap:calc(14*var(--u))}
+  .lead p{font-size:max(11px,calc(12*var(--u)));line-height:1.55;color:rgba(255,255,255,.62)}
+  .cards{display:flex}
+  .card{width:calc(270*var(--u));padding:0 calc(30*var(--u));border-left:1px solid rgba(255,255,255,.12);white-space:normal;--s:-40%}
+  .card:first-child{border-left:0}
+  .card svg{width:calc(38*var(--u));height:calc(38*var(--u));stroke:#fff;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;margin-bottom:calc(22*var(--u))}
+  .card h3,.card p{background:linear-gradient(90deg,#fff calc(var(--s) - 34%),var(--blue) calc(var(--s) - 6%),transparent calc(var(--s) + 26%));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .card h3{font-family:Anton,sans-serif;font-weight:400;font-size:calc(26*var(--u));line-height:1.02;margin-bottom:calc(14*var(--u))}
+  .card p{font-size:max(11px,calc(12.4*var(--u)));line-height:1.55}
+  .bandpill{position:absolute;left:50%;bottom:calc(36*var(--u));transform:translate(-50%,calc((1 - var(--ph))*24px));opacity:var(--ph);transition:opacity .5s,transform .5s;color:#fff;font-weight:500;font-size:max(11px,calc(10*var(--u)));text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
+
+  .after{min-height:60vh;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:clamp(28px,4vw,56px)}
+  .note{position:fixed;z-index:50;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;padding:6px 14px;border-radius:999px;font-size:11px;white-space:nowrap}
+
+  @media (max-width:767px),(max-aspect-ratio:1/1){
+    .nav{padding:20px 22px} .nav .follow{display:none}
+    .giant{font-size:calc(180*var(--u))}
+    .speed{left:20px;top:22px;font-size:11px}
+    .strip{top:calc(44*var(--u));gap:calc(56*var(--u));padding-left:22px}
+    .lead{flex-direction:column;gap:calc(20*var(--u))}
+    .lead h2{font-size:calc(46*var(--u))}
+    .lead .cols{width:calc(300*var(--u))}
+    .lead p{font-size:calc(13*var(--u))}
+    .card{width:calc(250*var(--u))}
+    .card p{font-size:calc(13*var(--u))}
+  }
+</style>
+</head>
+<body>
+<div class="track" id="track">
+  <header class="nav">
+    <a class="logo">A&amp;M</a>
+    <div class="r"><a>→ Menü</a><a class="follow">Kontakt</a><a class="pill">Angebot anfragen</a></div>
+  </header>
+
+  <div class="scene" id="scene">
+    <video id="clip" muted playsinline preload="auto" poster="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/2307e4bf-be39-42b4-b579-e168aeccabf0.jpg"></video>
+    <div class="giant" id="giant">UNSERE LEISTUNGEN</div>
+    <div class="speed" id="speed">00 KM/H</div>
+
+    <div class="band">
+      <div class="strip" id="strip">
+        <div class="lead">
+          <h2>ALLES FÜR IHRE<br>BAUSTELLE.<br><span>AUS EINER HAND.</span></h2>
+          <div class="cols">
+            <p>Von der Baugrube bis zur besenreinen Übergabe: Wir reinigen, graben und entsorgen – termintreu und zuverlässig.</p>
+            <p>Platzhalter: ein Ansprechpartner für alles, Region und Erfahrung von A&amp;M.</p>
+          </div>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <svg viewBox="0 0 38 38"><path d="M26 4 15 22"/><path d="M11 21l8 4-2 9c-4 0-9-2-11-5z"/><path d="M9 26l5 2M8 30l4 1.5"/></svg>
+            <h3>BAUSTELLEN-<br>REINIGUNG</h3>
+            <p>Platzhalter: Grob-, Fein- und Bauendreinigung, damit Ihre Baustelle sauber übergeben werden kann.</p>
+          </article>
+          <article class="card">
+            <svg viewBox="0 0 38 38"><path d="M4 30h30"/><rect x="18" y="20" width="14" height="7" rx="1"/><path d="M22 20v-5h7l3 5"/><path d="M18 22 10 10 4 18"/><path d="M4 18l-1 6h6z"/></svg>
+            <h3>TIEFBAU</h3>
+            <p>Platzhalter: Gräben, Leitungen und Fundamente – sauber ausgehoben und fachgerecht verfüllt.</p>
+          </article>
+          <article class="card">
+            <svg viewBox="0 0 38 38"><path d="M4 14h30l-3 18H7z"/><path d="M4 14l3-5h24l3 5"/><path d="M13 18v10M19 18v10M25 18v10"/></svg>
+            <h3>ENTSORGUNG</h3>
+            <p>Platzhalter: Bauschutt und Abfälle abholen, trennen und fachgerecht entsorgen.</p>
+          </article>
+          <article class="card">
+            <svg viewBox="0 0 38 38"><path d="M8 5h7l3 8-4 3c2 4 5 7 9 9l3-4 8 3v7c0 1-1 2-2 2C17 33 5 21 5 7c0-1 1-2 3-2z"/></svg>
+            <h3>PROJEKT<br>GEPLANT?</h3>
+            <p>Platzhalter: Telefon, E-Mail und Einsatzgebiet. Wir melden uns schnell mit einem Angebot.</p>
+          </article>
+        </div>
+      </div>
+      <div class="bandpill pill">Unsere Leistungen</div>
+    </div>
+  </div>
+</div>
+<section class="after">Nächster Abschnitt: Über uns · Projekte · Kontakt</section>
+<div class="note">Entwurf · Clip = Beispielvideo aus Ihrer Vorlage · Texte mit „Platzhalter“ = ersetzen</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const track = $('track'), scene = $('scene'), video = $('clip'), giant = $('giant'), strip = $('strip'), speedEl = $('speed');
+const cards = [...document.querySelectorAll('.card')];
+const SRC_HD = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/409763c0-95f4-49d3-a601-dc564d55072b.mp4';
+const SRC_SD = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b3718419-7a0a-478d-bfb0-0ff8bef7f3f7.mp4';
+video.src = innerWidth <= 900 ? SRC_SD : SRC_HD;
+
+const A = 2.4; let B = 1, vw = 0, vh = 0, phone = false, stripW = 0, giantW = 0;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+function layout() {
+  vw = innerWidth; vh = scene.clientHeight || innerHeight;
+  phone = vw < 768 || vw <= vh;
+  const u = phone ? Math.min(vw / 430, 1.4) : Math.min(vw / 1440, vh / 960);
+  document.documentElement.style.setProperty('--u', u + 'px');
+  let w, h, left, top;
+  if (!phone) { const s = Math.max(vw / 1920, vh / 1080); w = 1920 * s; h = 1080 * s; left = (vw - w) / 2; top = (vh - h) / 2; }
+  else { w = vw * 1.55; h = w * 9 / 16; left = vw / 2 - .4 * w; top = .36 * vh - .448 * h; }
+  Object.assign(video.style, { width: w + 'px', height: h + 'px', left: left + 'px', top: top + 'px' });
+  const edge = top + .448 * h;
+  scene.style.setProperty('--edge-px', edge + 'px');
+  scene.style.setProperty('--bgline', (top + .9 * h) + 'px');
+  giant.style.top = (edge - giant.offsetHeight) + 'px';
+  stripW = strip.scrollWidth; giantW = giant.scrollWidth;
+  B = (stripW + .45 * vw) / vw * 1.1;
+  track.style.height = (1 + A + B) * vh + 'px';
+}
+
+/* clip scrubbing: ease toward the target time, seek only when idle */
+let cur = 0, seeking = false, target = 0;
+video.addEventListener('seeking', () => seeking = true);
+video.addEventListener('seeked', () => { seeking = false; trySeek(); });
+function trySeek() { if (!seeking && video.readyState >= 1 && Math.abs(video.currentTime - cur) > 1 / 60) video.currentTime = cur; }
+
+/* scroll speed readout */
+let lastY = scrollY, lastT = performance.now(), spd = 0;
+const REC = new URLSearchParams(location.search).get('rec') === '1';
+
+function frame(now) {
+  const y = scrollY, dt = Math.max(1, now - lastT);
+  if (!REC) { spd += (Math.abs(y - lastY) / dt * 1000 / 32 - spd) * .15; speedEl.textContent = String(Math.min(99, Math.round(spd))).padStart(2, '0') + ' KM/H'; }
+  lastY = y; lastT = now;
+  const dur = video.duration || 4.04;
+  const q = clamp(y / (A * vh));
+  target = q * (dur - 1 / 48); cur += (target - cur) * .2; trySeek();
+  document.documentElement.style.setProperty('--ph', q >= .94 ? 1 : 0);
+  const r = clamp((y - A * vh) / (B * vh));
+  strip.style.transform = `translateX(${vw - r * (stripW + .45 * vw)}px)`;
+  giant.style.transform = `translateX(${vw - r * (giantW + vw)}px)`;
+  cards.forEach(c => { const s = clamp((.98 - c.getBoundingClientRect().left / vw) / .3, -.4, 1.6) * 100; c.style.setProperty('--s', s + '%'); });
+  requestAnimationFrame(frame);
+}
+
+/* recorder mode: deterministic progress for frame-by-frame capture */
+if (REC) {
+  const ease = t => { const p = [.4, .05, .55, .95]; let x = t; for (let i = 0; i < 6; i++) { const bx = 3*(1-x)**2*x*p[0] + 3*(1-x)*x*x*p[2] + x**3 - t; const d = 3*(1-x)**2*p[0] + 6*(1-x)*x*(p[2]-p[0]) + 3*x*x*(1-p[2]); x -= bx / (d || 1); } return 3*(1-x)**2*x*p[1] + 3*(1-x)*x*x*p[3] + x**3; };
+  const prog = t => { const f = t / 11; return f < .04 ? 0 : f > .96 ? 1 : ease((f - .04) / .92); };
+  window.__recTime = (v, t) => {
+    const max = document.documentElement.scrollHeight - innerHeight, p = prog(t);
+    const ds = (prog(Math.min(11, t + .05)) - p) * max / .05;
+    scrollTo(0, p * max); speedEl.textContent = String(Math.min(99, Math.round(Math.abs(ds) / 32))).padStart(2, '0') + ' KM/H';
+    return clamp(p * max / (A * vh)) * ((v.duration || 4.04) - 1 / 48);
+  };
+}
+
+addEventListener('resize', layout);
+document.fonts.ready.then(layout);
+video.addEventListener('loadedmetadata', layout);
+layout(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
