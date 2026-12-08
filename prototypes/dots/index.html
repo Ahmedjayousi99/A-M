@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A&M Service – Entwurf Punkte</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,200..800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#120f0b;--head:#0c0a07;--text:#f2ede5;--muted:#aea493;--body:#d6cdbf;--accent:#d6a93a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  ul{list-style:none} a{color:inherit;text-decoration:none;cursor:none}
+  html{background:var(--bg)}
+  body{color:var(--text);font-family:"Archivo",system-ui,sans-serif;line-height:1.5;cursor:none;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  canvas#gl{position:fixed;inset:0;z-index:-1}
+  .container{width:100%;max-width:1280px;margin:0 auto;padding:0 1.25rem}
+  .outline{color:transparent;-webkit-text-stroke:1px var(--text)}
+  .disp{font-stretch:125%;font-weight:700;text-transform:uppercase;letter-spacing:-.005em}
+
+  /* header */
+  #hdr{position:fixed;top:0;left:0;right:0;z-index:40;background:var(--head);padding:.7rem 1.25rem;display:flex;justify-content:space-between;align-items:center;opacity:0}
+  .logo{font-stretch:125%;font-weight:800;font-size:20px;letter-spacing:.04em}
+  .logo b{color:var(--accent)}
+  #hdr nav{display:flex;gap:1.75rem;font-size:15px}
+  #hdr nav a{display:inline-flex;min-height:28px;align-items:center}
+
+  /* loader */
+  #loader{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;font-weight:300;font-size:20px;letter-spacing:4px;background:var(--bg)}
+  #loader h3{font-weight:300;margin-right:.6rem}
+
+  /* cursor */
+  #cursor{position:fixed;z-index:100;left:-40px;top:-40px;width:16px;aspect-ratio:1;border-radius:50%;background:#fff;pointer-events:none;transform:translate(-50%,-50%);mix-blend-mode:difference;display:none}
+  @media (min-width:1024px) and (hover:hover){#cursor{display:block}}
+
+  main{opacity:0}
+  section{position:relative}
+
+  /* 1 hero */
+  #home{min-height:100vh;display:flex;align-items:flex-end;padding:5rem 0 4rem}
+  #home .container{max-width:none}
+  #title{white-space:nowrap;line-height:.9;font-size:var(--fit,80px);margin-bottom:.18em;display:inline-block}
+  #desc{max-width:540px;font-size:1.15rem;line-height:1.45;font-weight:300;color:var(--body)}
+  #desc strong{font-weight:600;color:var(--text)}
+
+  /* 2 services */
+  #leistungen{min-height:100vh;padding:6rem 0;display:flex;flex-direction:column;justify-content:center}
+  .ov{overflow:hidden}
+  .strip{display:flex;white-space:nowrap;width:max-content}
+  .marquee{font-size:52px;line-height:1.05;margin-bottom:9rem}
+  .marquee span{margin-right:2rem}
+  .cols{display:grid;gap:2.5rem}
+  .col h3{font-weight:600;font-size:1.5rem;line-height:1.2;border-bottom:1px solid var(--text);padding-bottom:.8rem;margin-bottom:.9rem;display:flex;justify-content:space-between;align-items:baseline}
+  .col h3 small{font-size:.75rem;color:var(--accent);font-weight:500;letter-spacing:.1em}
+  .col p{font-size:.95rem;color:var(--body);font-weight:300;margin-bottom:.8rem;line-height:1.5}
+  .col li{position:relative;z-index:1;padding:.3rem 0;font-size:1rem;color:var(--muted)}
+  .col li:before{content:"";position:absolute;left:-.5rem;right:-.5rem;bottom:.3rem;top:100%;background:#fff;transition:all .7s cubic-bezier(0,0,.2,1)}
+  .col li:hover:before{top:0}
+  .col li div{position:relative;mix-blend-mode:difference}
+
+  /* 3 about */
+  #ueber{min-height:100vh;padding:6rem 0;display:flex;align-items:center}
+  .about{max-width:500px}
+  .h2{font-size:clamp(40px,6vw,76px);line-height:1;margin-bottom:1.25rem}
+  .about p{font-size:1.1rem;line-height:1.5;font-weight:300;color:var(--body);margin-bottom:1rem}
+  .about strong{color:var(--text);font-weight:600}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem;border-top:1px solid rgba(242,237,229,.25);padding-top:1.25rem}
+  .facts b{display:block;font-stretch:125%;font-size:1.6rem;font-weight:600}
+  .facts span{font-size:.8rem;color:var(--muted)}
+
+  /* 4 contact */
+  #kontakt{padding:6rem 0 8rem}
+  #kontakt .h2{margin-bottom:1.5rem}
+  .cta{display:inline-flex;align-items:center;gap:.9rem;background:var(--text);color:var(--bg);border-radius:999px;padding:.55rem .55rem .55rem 1.3rem;font-weight:500}
+  .cta i{width:28px;height:28px;border-radius:50%;background:var(--accent)}
+  .contact-grid{display:grid;gap:1.5rem;margin-top:2.5rem;color:var(--muted);font-size:.95rem}
+  .contact-grid b{display:block;color:var(--text);font-weight:500;font-size:1.05rem}
+  .note{position:fixed;z-index:50;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:5px 14px;border-radius:999px;font-size:11px;white-space:nowrap}
+
+  @media (min-width:768px){
+    .cols{grid-template-columns:repeat(3,1fr);gap:3rem}
+    .marquee{font-size:84px;margin-bottom:12rem} .marquee span{margin-right:2.5rem}
+    .contact-grid{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (min-width:1024px){
+    #home{padding:0 0 9vh;margin-bottom:50vh}
+    #leistungen{margin-bottom:30vh}
+    #desc{font-size:1.3rem}
+  }
+  @media (min-width:1280px){.marquee{font-size:110px;margin-bottom:15rem}}
+  @media (max-width:767px){#hdr nav a:not(:last-child){display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollSmoother.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+</head>
+<body>
+<header id="hdr">
+  <a href="#home" class="logo" data-cursor="80">A<b>&amp;</b>M</a>
+  <nav><a href="#leistungen" data-cursor="60">Leistungen</a><a href="#ueber" data-cursor="60">Über uns</a><a href="#kontakt" data-cursor="60">Kontakt</a></nav>
+</header>
+<div id="loader"><h3>A&amp;M</h3><span id="counter">0</span><span>%</span></div>
+<div id="cursor"></div>
+
+<div id="smooth-wrapper"><div id="smooth-content"><main id="content">
+
+  <section id="home"><div class="container">
+    <h1 id="title" class="disp">Wir schaffen <span class="outline">Platz</span></h1>
+    <p id="desc">Wir machen Baustellen <strong>sauber</strong>, graben <strong>tief</strong> und räumen <strong>restlos</strong> ab – damit Ihr Projekt ohne Pause weiterläuft.</p>
+  </div></section>
+
+  <section id="leistungen">
+    <div class="ov"><h3 class="marquee strip disp" data-duration="30"><span class="outline">Unsere Leistungen</span><span>Unsere Leistungen</span></h3></div>
+    <div class="container"><div class="cols">
+      <div class="col reveal" data-amount="1">
+        <h3>Baustellenreinigung <small>01</small></h3>
+        <p>Platzhalter: ein Satz, was diese Leistung für den Kunden löst.</p>
+        <ul><li><div>Grobreinigung</div></li><li><div>Feinreinigung</div></li><li><div>Bauendreinigung</div></li></ul>
+      </div>
+      <div class="col reveal" data-amount="1">
+        <h3>Tiefbau <small>02</small></h3>
+        <p>Platzhalter: ein Satz, was diese Leistung für den Kunden löst.</p>
+        <ul><li><div>Erdarbeiten</div></li><li><div>Leitungsgräben</div></li><li><div>Fundamente</div></li></ul>
+      </div>
+      <div class="col reveal" data-amount="1">
+        <h3>Entsorgung <small>03</small></h3>
+        <p>Platzhalter: ein Satz, was diese Leistung für den Kunden löst.</p>
+        <ul><li><div>Bauschutt</div></li><li><div>Containerdienst</div></li><li><div>Fachgerechte Trennung</div></li></ul>
+      </div>
+    </div></div>
+  </section>
+
+  <section id="ueber"><div class="container"><div class="about reveal" data-amount="2">
+    <h2 class="h2 disp">Über <span class="outline">A&amp;M</span></h2>
+    <p>Platzhalter: <strong>seit wann</strong> es A&amp;M gibt, <strong>wo</strong> Sie arbeiten und <strong>was Sie unterscheidet</strong>. Zwei bis drei Sätze reichen.</p>
+    <div class="facts"><div><b>XX</b><span>Jahre</span></div><div><b>XXX</b><span>Projekte</span></div><div><b>XX</b><span>Mitarbeiter</span></div></div>
+  </div></div></section>
+
+  <section id="kontakt"><div class="container">
+    <h2 class="h2 disp reveal" data-amount="1">Projekt <span class="outline">geplant?</span></h2>
+    <a href="#kontakt" class="cta" data-cursor="60">Angebot anfragen <i></i></a>
+    <div class="contact-grid">
+      <div><b>Telefon</b>Platzhalter</div><div><b>E-Mail</b>Platzhalter</div><div><b>Einsatzgebiet</b>Platzhalter</div>
+    </div>
+  </div></section>
+
+</main></div></div>
+<div class="note">Entwurf · Punkte: Bagger → A&amp;M · Container + Kehrmaschine folgen · Texte = Platzhalter</div>
+
+<script src="bagger-data.js"></script>
+<script type="module">
+import * as THREE from 'three';
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = innerWidth <= 768;
+const COUNT = small ? 18000 : 40000;
+
+/* ---------- hero title: one line, fitted to width, max 24% of the screen height ---------- */
+const title = document.getElementById('title');
+function fitTitle() {
+  title.style.setProperty('--fit', '100px');
+  const c = title.parentElement, cs = getComputedStyle(c);
+  const avail = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  title.style.setProperty('--fit', Math.min(100 * avail / title.getBoundingClientRect().width, innerHeight * .24) + 'px');
+}
+
+/* ---------- loader counter ---------- */
+const counter = document.getElementById('counter');
+const step = (n, done) => gsap.to(counter, { duration: reduce ? 0 : .8, innerText: n, snap: 'innerText', onComplete: done });
+
+/* ---------- image -> particle positions (weights outlines and bright/dark changes) ---------- */
+function sampleMask(img, alphaMask, count, worldW, worldH) {
+  const W = img.width, H = img.height, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H; const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0);
+  const d = ctx.getImageData(0, 0, W, H).data, obj = new Uint8Array(W * H), lum = new Float32Array(W * H);
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let i = 0, p = 0; i < W * H; i++, p += 4) {
+    lum[i] = (.299 * d[p] + .587 * d[p + 1] + .114 * d[p + 2]) / 255;
+    if (alphaMask ? d[p + 3] > 128 : lum[i] > .5) { obj[i] = 1; const x = i % W, y = (i / W) | 0;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  const R = Math.max(1, Math.round(W / 400)), bl = blur(lum, W, H, R), wts = new Float32Array(W * H);
+  let tot = 0;
+  for (let y = R; y < H - R; y++) for (let x = R; x < W - R; x++) {
+    const i = y * W + x; if (!obj[i]) continue;
+    const edge = Math.abs(bl[i - R] - bl[i + R]) + Math.abs(bl[i - R * W] - bl[i + R * W]);
+    const rim = (!obj[i - 1] || !obj[i + 1] || !obj[i - W] || !obj[i + W]) ? 1 : 0;
+    tot += wts[i] = .06 + Math.pow(lum[i], 3) * .5 + Math.min(edge * 30, 4) + rim * 3.5;
+  }
+  const cdf = new Float32Array(W * H); let acc = 0;
+  for (let i = 0; i < W * H; i++) { acc += wts[i]; cdf[i] = acc; }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, s = Math.min(worldW / (x1 - x0), worldH / (y1 - y0));
+  const out = new Float32Array(count * 3);
+  for (let k = 0; k < count; k++) {
+    const r = Math.random() * tot; let lo = 0, hi = W * H - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; cdf[m] < r ? lo = m + 1 : hi = m; }
+    const px = lo % W + Math.random(), py = ((lo / W) | 0) + Math.random();
+    out[k * 3] = (px - cx) * s; out[k * 3 + 1] = -(py - cy) * s;
+    out[k * 3 + 2] = (lum[lo] - .55) * .5 + (Math.random() - .5) * .18;
+  }
+  return out;
+}
+function blur(src, W, H, R) {
+  const t = new Float32Array(W * H), o = new Float32Array(W * H), n = 2 * R + 1;
+  for (let y = 0; y < H; y++) { let s = 0; for (let x = -R; x <= R; x++) s += src[y * W + Math.min(W - 1, Math.max(0, x))];
+    for (let x = 0; x < W; x++) { t[y * W + x] = s / n; s += src[y * W + Math.min(W - 1, x + R + 1)] - src[y * W + Math.max(0, x - R)]; } }
+  for (let x = 0; x < W; x++) { let s = 0; for (let y = -R; y <= R; y++) s += t[Math.min(H - 1, Math.max(0, y)) * W + x];
+    for (let y = 0; y < H; y++) { o[y * W + x] = s / n; s += t[Math.min(H - 1, y + R + 1) * W + x] - t[Math.max(0, y - R) * W + x]; } }
+  return o;
+}
+function textImage() { // the A&M logo as an image (placeholder until the real logo file arrives)
+  const cv = document.createElement('canvas'); cv.width = 1400; cv.height = 520;
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1400, 520);
+  ctx.fillStyle = '#fff'; ctx.font = '800 expanded 360px Archivo'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('A&M', 700, 270); return cv;
+}
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+
+/* ---------- WebGL ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: devicePixelRatio < 2 });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+renderer.setClearColor('#120f0b', 1); renderer.domElement.id = 'gl'; document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .1, 200); camera.position.set(0, 0, reduce ? 12 : 60);
+const U = { uOpacity: { value: small ? .6 : 1 }, uProgress: { value: 0 }, uIntro: { value: reduce ? 1 : 0 }, uTime: { value: 0 },
+  uCursor: { value: new THREE.Vector2(99, 99) }, uColorA: { value: new THREE.Color('#e9c76a') }, uColorD: { value: new THREE.Color('#b8862a') } };
+
+const vert = `
+uniform float uProgress,uTime; uniform vec2 uCursor;
+attribute vec3 position2; attribute float scale;
+varying float vScale,vVawe; varying vec3 vPos;
+void main(){
+  float f = uProgress;
+  vec3 mixed = mix(position, position2, smoothstep(.01,.99,f));
+  float vawe = pow(sin(smoothstep(.1,.95,f)*3.14159),3.);
+  vec3 pos = mixed*(1.+vawe*4.);
+  vec4 world = modelMatrix*vec4(pos,1.);
+  world.xyz += normalize(normal)*vawe*6.*scale;
+  float sf = scale*2.-1., off = scale*10., inten = (.05+vawe*.2)*sf;
+  world.x += sin(uTime*scale+off)*inten; world.y += cos(uTime*scale+off)*inten;
+  vec2 diff = world.xy-uCursor; float near = 1.-smoothstep(0.,3.5,length(diff));
+  world.xyz += normalize(vec3(diff,1.))*near*(.5+vawe);
+  float size = clamp(6.*scale,2.,6.);
+  gl_PointSize = 1.3*(size+(sin(uTime*5.+off)*.5+.5)*1.9*sf-1.5*vawe*sf)+near*10.;
+  gl_Position = projectionMatrix*viewMatrix*world;
+  vScale = scale; vVawe = vawe; vPos = world.xyz;
+}`;
+const frag = `
+uniform float uTime,uIntro,uOpacity; uniform vec3 uColorA,uColorD;
+varying float vScale,vVawe; varying vec3 vPos;
+float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
+float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){
+  float strength = smoothstep(.7,.8,1.-2.*distance(gl_PointCoord,vec2(.5)));
+  float pct = n3((vPos+uTime*.5)*.5)*2.-.5;
+  vec3 col = mix(uColorD,uColorA,pct);
+  float a = vScale*uIntro*(1.-smoothstep(1.,-3.,vPos.z)*.8)*(1.-vVawe*.3)*uOpacity;
+  gl_FragColor = vec4(strength*col, a*strength);
+}`;
+const cloud = new THREE.Group(); scene.add(cloud);
+const mouse = new THREE.Vector2(-.6, -.3), ray = new THREE.Raycaster(), hit = new THREE.Vector3();
+const plane = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshBasicMaterial({ visible: false })); plane.position.z = 1; scene.add(plane);
+let points = null;
+
+function build(p1, p2) {
+  const g = new THREE.BufferGeometry(), nrm = new Float32Array(COUNT * 3), sc = new Float32Array(COUNT);
+  for (let n = COUNT - 1; n > 0; n--) { const i = Math.floor(Math.random() * n); for (let k = 0; k < 3; k++) { const t = p1[n * 3 + k]; p1[n * 3 + k] = p1[i * 3 + k]; p1[i * 3 + k] = t; } }
+  for (let i = 0; i < COUNT; i++) { const v = new THREE.Vector3().randomDirection(); nrm.set([v.x, v.y, v.z], i * 3); sc[i] = Math.random(); }
+  g.setAttribute('position', new THREE.BufferAttribute(p1, 3)); g.setAttribute('position2', new THREE.BufferAttribute(p2, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setAttribute('scale', new THREE.BufferAttribute(sc, 1));
+  points = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: U, vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  cloud.add(points);
+}
+function fit() { const k = Math.min(1, (innerWidth / innerHeight) / 1.25, innerHeight / 720); cloud.scale.setScalar(k); }
+
+/* ---------- scroll ---------- */
+let smoother = null;
+function setupScroll() {
+  if (!reduce) smoother = ScrollSmoother.create({ smooth: 1.5, smoothTouch: .2, effects: true });
+  const sectionH = innerHeight * (small ? 1.3 : 1.5), m = small ? .5 : 1;
+  const stops = [[0, 1.7], [0, -.6], [3.4 * m, .3]].map(([x, y]) => [x, y * m]);
+  if (small) stops[2] = [0, 3.2];
+  cloud.position.set(...stops[0], 0);
+  gsap.to(U.uProgress, { value: 1, ease: 'none', scrollTrigger: { trigger: '#content', start: 'top top', end: '+=' + sectionH * 2, scrub: reduce ? true : 1 } });
+  const tl = gsap.timeline({ scrollTrigger: { trigger: '#content', start: 'top top', end: '+=' + sectionH * 2 * 7 / 6, scrub: reduce ? true : 1 } });
+  tl.to(cloud.position, { x: stops[1][0], y: stops[1][1], duration: 1, ease: 'power3.inOut' })
+    .to(cloud.position, { x: stops[2][0], y: stops[2][1], duration: 1, ease: 'power3.inOut' });
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); smoother ? smoother.scrollTo(a.getAttribute('href'), true) : document.querySelector(a.getAttribute('href')).scrollIntoView();
+  }));
+  document.querySelectorAll('.reveal').forEach(el => {
+    const s = new SplitText(el.matches('h2') ? el : el.querySelectorAll('h2,h3,p,li div'), { type: 'words,chars', wordsClass: 'w' });
+    s.words.forEach(w => w.style.overflow = 'hidden');
+    if (reduce) return;
+    gsap.fromTo(s.chars, { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, ease: 'power3.out', stagger: { amount: el.dataset.amount / 2 },
+      scrollTrigger: { trigger: el, start: small ? 'top 75%' : 'top 88%', once: true } });
+  });
+  document.querySelectorAll('.strip').forEach(st => {
+    st.innerHTML = st.innerHTML.repeat(4);
+    const tw = gsap.to(st, { keyframes: { xPercent: [0, -25] }, duration: +st.dataset.duration, repeat: -1, ease: 'none' });
+    if (reduce) tw.pause();
+    st.addEventListener('mouseenter', () => gsap.to(tw, { timeScale: .15, duration: .5, ease: 'power3.out' }));
+    st.addEventListener('mouseleave', () => gsap.to(tw, { timeScale: 1, duration: .5, ease: 'power3.out' }));
+  });
+}
+
+/* ---------- intro ---------- */
+function intro() {
+  const show = ['#hdr', '#content', '#title', '#desc'];
+  if (reduce) { document.getElementById('loader').style.display = 'none'; gsap.set(show, { opacity: 1 }); return; }
+  const ls = new SplitText('#loader', { type: 'chars' });
+  const ts = new SplitText('#title', { type: 'words,lines', linesClass: 'l' }); ts.lines.forEach(l => l.style.overflow = 'hidden');
+  const ds = new SplitText('#desc', { type: 'chars,words' });
+  gsap.timeline()
+    .to(ls.chars, { y: 200, autoAlpha: 0, duration: .8, ease: 'back.in', stagger: { amount: .5 }, onComplete: () => document.getElementById('loader').style.display = 'none' })
+    .to('#content', { autoAlpha: 1, duration: .5 }, .5)
+    .to(camera.position, { z: 12, duration: 3, ease: 'power4.out' }, .5)
+    .to(U.uIntro, { value: 1, duration: 3, ease: 'power4.out' }, 1.3)
+    .fromTo(ts.words, { y: 200, rotate: 15 }, { y: 0, rotate: 0, duration: 1, stagger: .1, ease: 'power4.out' }, 1.75)
+    .fromTo(ds.chars, { y: 40, rotate: 15, opacity: 0 }, { y: 0, rotate: 0, opacity: 1, duration: .5, stagger: { amount: .5 }, ease: 'power4.out' }, 2)
+    .fromTo('#hdr', { opacity: 0, y: -50 }, { opacity: 1, y: 0, duration: 1, ease: 'power4.out' }, 2);
+  setTimeout(() => { if (getComputedStyle(document.getElementById('content')).opacity === '0') gsap.set(show, { opacity: 1 }); }, 9000);
+}
+
+/* ---------- mouse + cursor ---------- */
+const dot = document.getElementById('cursor'); let dotW = 16, dotTarget = 16;
+addEventListener('mousemove', e => { mouse.set(2 * e.clientX / innerWidth - 1, -2 * e.clientY / innerHeight + 1); dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px'; });
+document.querySelectorAll('[data-cursor]').forEach(el => { el.addEventListener('mouseenter', () => dotTarget = +el.dataset.cursor); el.addEventListener('mouseleave', () => dotTarget = 16); });
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .1), t = clock.elapsedTime;
+  U.uTime.value = t;
+  camera.position.x += (mouse.x * 3 - camera.position.x) * dt * 4;
+  camera.position.y += (mouse.y * 3 - camera.position.y) * dt * 4;
+  camera.lookAt(0, 0, 0);
+  ray.setFromCamera(mouse, camera); const h = ray.intersectObject(plane)[0]; if (h) hit.copy(h.point);
+  U.uCursor.value.x += (hit.x - U.uCursor.value.x) * dt * 4; U.uCursor.value.y += (hit.y - U.uCursor.value.y) * dt * 4;
+  cloud.rotation.y = Math.sin(t * .5) * .15; cloud.rotation.z = Math.sin(-t * .5) * .05;
+  dotW += (dotTarget - dotW) * dt * 10; dot.style.width = dotW + 'px';
+  renderer.render(scene, camera);
+});
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); fit(); fitTitle(); });
+
+/* ---------- start ---------- */
+(async () => {
+  await document.fonts.load('800 expanded 360px Archivo'); await document.fonts.ready;
+  fitTitle(); fit(); step(25);
+  const bagger = await loadImg(window.BAGGER_SRC); step(50);
+  const p1 = sampleMask(bagger, true, COUNT, 11, 6.6); step(75);
+  const p2 = sampleMask(textImage(), false, COUNT, small ? 8 : 9, 3.8);
+  build(p1, p2); setupScroll(); step(100, intro);
+})();
+</script>
+</body>
+</html>
