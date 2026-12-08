@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A&M Service – Scroll-Entwurf</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0}
+  html,body{background:#0e1220;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+  .btn{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#151826;padding:12px 20px;border-radius:2px;font-size:12px}
+  .btn::before{content:"";width:6px;height:6px;background:#151826}
+  .sticky{position:sticky;top:0;height:100vh;overflow:hidden}
+  .scene{position:absolute;inset:0;width:100%;height:100%}
+  .host{position:absolute;inset:0}
+  .nav{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:28px 56px;opacity:0;transition:opacity .8s ease 1.2s}
+  .ready .nav{opacity:1}
+  .logo{font-weight:500;font-size:22px;letter-spacing:.14em}
+  .links{display:flex;gap:34px;font-size:15px;opacity:.85}
+
+  /* HERO */
+  #hero{height:200vh}
+  #heroScene{transform-origin:50% 75%;will-change:transform}
+  .word{font-weight:200;fill:#fff;transform:translateY(60%);opacity:0;transition:transform 1.8s cubic-bezier(.3,.15,.2,1) .3s,opacity 1s ease .3s}
+  .ready .word{transform:none;opacity:1}
+  #heroCopy{position:absolute;z-index:4;left:56px;bottom:56px;max-width:440px;opacity:0;transform:translateY(18px);transition:opacity .8s ease 1.8s,transform .8s ease 1.8s}
+  .ready #heroCopy{opacity:1;transform:none}
+  #heroCopy h2{font-weight:300;font-size:30px;line-height:1.1;margin-bottom:14px}
+  #heroCopy p{font-size:12px;opacity:.8;margin-bottom:22px}
+  .hint{position:absolute;z-index:4;right:56px;bottom:56px;font-size:11px;opacity:.7}
+
+  /* HORIZONTAL */
+  #hz{height:400vh}
+  .track{position:absolute;inset:0;width:300vw;display:flex;will-change:transform}
+  .panel{position:relative;width:100vw;height:100%;overflow:hidden}
+  .panel .scene{transform:scale(1.12);will-change:transform}
+  .panel .shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,12,24,0) 35%,rgba(10,12,24,.7))}
+  .pcopy{position:absolute;left:58%;top:calc(52% + 70px);max-width:420px}
+  .pcopy small{font-size:11px;opacity:.6}
+  .pcopy h3{font-weight:300;font-size:clamp(44px,5.4vw,84px);line-height:1;margin:6px 0 22px}
+  .pcopy p{font-size:11px;line-height:1.8;margin-bottom:22px;opacity:.85}
+  .rail{position:absolute;z-index:5;left:0;right:0;top:52%}
+  .rail .base{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.3)}
+  .rail .fill{position:absolute;left:0;height:1px;background:#fff;width:0}
+  .node{position:absolute;top:0;transform:translate(-50%,-50%);width:6px;height:6px;background:#fff;transition:all .35s ease}
+  .node.on{width:16px;height:16px;background:#0e1220;border:1px solid #fff;box-shadow:inset 0 0 0 4px #0e1220,inset 0 0 0 9px #fff}
+  .lab{position:absolute;top:22px;font-weight:300;font-size:18px;opacity:.55;transition:opacity .35s ease;white-space:nowrap}
+  .lab small{font-size:10px;opacity:.7;margin-right:8px;vertical-align:top}
+  .lab.on{opacity:1}
+
+  .next{min-height:70vh;display:grid;place-items:center;background:#11162a;font-weight:300;font-size:28px;opacity:.8}
+  .tabs{position:fixed;z-index:50;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);padding:8px 16px;border-radius:999px;font-size:12px}
+  @media (prefers-reduced-motion:reduce){.word,#heroCopy,.nav{transition:none}}
+</style>
+</head>
+<body>
+<template id="sceneTpl">
+<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3352"/><stop offset=".45" stop-color="#4d4f72"/>
+      <stop offset=".62" stop-color="#9a7b84"/><stop offset=".7" stop-color="#d79a72"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3029"/><stop offset="1" stop-color="#14110f"/>
+    </linearGradient>
+    <linearGradient id="yel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e7ab2e"/><stop offset="1" stop-color="#8a5d12"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <!-- far tree / field line -->
+  <path d="M0 610 L1600 600 L1600 640 L0 650Z" fill="#232a22"/>
+  <!-- headline slot (V1 puts the word here, BEHIND the machine) -->
+  <g class="behind"></g>
+  <!-- ground + trench -->
+  <path d="M0 640 L1600 620 L1600 900 L0 900Z" fill="url(#ground)"/>
+  <path d="M260 900 L560 690 L1600 675 L1600 720 L640 735 L420 900Z" fill="#0d0b0a" opacity=".85"/>
+  <!-- pipe -->
+  <path d="M600 668 L1600 650 L1600 678 L600 690Z" fill="#26292f"/>
+  <path d="M600 668 L1600 650 L1600 656 L600 673Z" fill="#6b6f78" opacity=".6"/>
+  <!-- excavator: tracks, body, cab, boom, stick, bucket -->
+  <g>
+    <rect x="760" y="610" width="300" height="46" rx="20" fill="#1b1b1d"/>
+    <path d="M780 560 L1040 560 L1050 612 L770 612Z" fill="url(#yel)"/>
+    <path d="M930 470 L1010 470 L1022 562 L925 562Z" fill="#2a2a2e"/>
+    <path d="M940 482 L1002 482 L1010 540 L936 540Z" fill="#59657a" opacity=".55"/>
+    <path d="M800 566 L835 548 L700 300 L668 316Z" fill="url(#yel)"/>
+    <path d="M668 316 L700 300 L600 560 L572 548Z" fill="url(#yel)"/>
+    <path d="M560 540 L626 556 L612 626 L548 612Z" fill="#2b2620"/>
+  </g>
+  <rect width="1600" height="900" fill="#0b0d1a" opacity=".25"/>
+</svg>
+</template>
+<header class="nav"><span class="logo">A&amp;M</span>
+  <nav class="links"><a>Leistungen</a><a>Projekte</a><a>Über uns</a><a>Kontakt</a></nav>
+  <a class="btn mono">Angebot anfragen</a></header>
+
+<main>
+  <section id="hero"><div class="sticky">
+    <div id="heroScene" class="host" data-word="TIEFBAU"></div>
+    <div id="heroCopy">
+      <h2>Saubere Baustellen.<br>Solider Tiefbau.</h2>
+      <p class="mono">Baustellenreinigung · Tiefbau · Entsorgung</p>
+      <a class="btn mono">Leistungen entdecken</a>
+    </div>
+    <span class="hint mono">Scrollen ↓</span>
+  </div></section>
+
+  <section id="hz"><div class="sticky">
+    <div class="track">
+      <div class="panel"><div class="host" data-tint="morning"></div><div class="shade"></div>
+        <div class="pcopy"><small>01</small><h3>Baustellen&shy;reinigung</h3>
+          <p class="mono">Saubere Übergabe.<br>Termingerecht.</p><a class="btn mono">Entdecken</a></div></div>
+      <div class="panel"><div class="host"></div><div class="shade"></div>
+        <div class="pcopy"><small>02</small><h3>Tiefbau</h3>
+          <p class="mono">Präzise Arbeit<br>unter der Oberfläche.</p><a class="btn mono">Entdecken</a></div></div>
+      <div class="panel"><div class="host" data-tint="night"></div><div class="shade"></div>
+        <div class="pcopy"><small>03</small><h3>Entsorgung</h3>
+          <p class="mono">Abfall raus.<br>Baustelle frei.</p><a class="btn mono">Entdecken</a></div></div>
+    </div>
+    <div class="rail">
+      <div class="base"></div><div class="fill"></div>
+      <span class="node" style="left:8%"></span><span class="lab" style="left:8%"><small>01</small>Baustellenreinigung</span>
+      <span class="node" style="left:30%"></span><span class="lab" style="left:30%"><small>02</small>Tiefbau</span>
+      <span class="node" style="left:52%"></span><span class="lab" style="left:52%"><small>03</small>Entsorgung</span>
+    </div>
+  </div></section>
+
+  <section class="next">Nächster Abschnitt: Projekte, Zahlen, Kontakt …</section>
+</main>
+<div class="tabs">Entwurf · Platzhalter-Grafik statt Foto/Video</div>
+<script>
+const tpl = document.getElementById('sceneTpl').innerHTML;
+const tints = { morning: 'hue-rotate(-25deg) brightness(1.2) saturate(.9)', night: 'brightness(.55) hue-rotate(15deg)' };
+document.querySelectorAll('.host').forEach((h, i) => {
+  // unique gradient ids per copy, so every copy paints
+  h.innerHTML = tpl.replace(/id="(\w+)"/g, `id="$1-${i}"`).replace(/url\(#(\w+)\)/g, `url(#$1-${i})`);
+  const svg = h.querySelector('svg');
+  if (h.dataset.tint) svg.style.filter = tints[h.dataset.tint];
+  if (h.dataset.word) {
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    Object.entries({x: 800, y: 640, 'text-anchor': 'middle', textLength: 1480, class: 'word'}).forEach(([k, v]) => t.setAttribute(k, v));
+    t.style.fontSize = '330px'; t.textContent = h.dataset.word;
+    svg.querySelector('.behind').appendChild(t);
+  }
+});
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(() => document.body.classList.add('ready')));
+
+const hero = document.getElementById('hero'), hz = document.getElementById('hz');
+const heroScene = document.getElementById('heroScene'), heroCopy = document.getElementById('heroCopy');
+const word = () => heroScene.querySelector('.word');
+const track = document.querySelector('.track'), fill = document.querySelector('.fill');
+const nodes = [...document.querySelectorAll('.node')], labs = [...document.querySelectorAll('.lab')];
+const panelScenes = [...document.querySelectorAll('.panel .scene')];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = el => { const r = el.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
+let a = 0, b = 0, last = performance.now();
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  const k = reduce ? 1 : 1 - Math.exp(-dt / .15);
+  a += (prog(hero) - a) * k; b += (prog(hz) - b) * k;
+  // hero: copy + word fade, slow push-in
+  const out = clamp(a / .45);
+  heroCopy.style.opacity = document.body.classList.contains('ready') ? 1 - out : 0;
+  if (word()) word().style.opacity = 1 - clamp((a - .1) / .4);
+  heroScene.style.transform = `scale(${1 + .18 * a})`;
+  // horizontal: move track, parallax inside panels, fill the rail
+  // hold on each panel, then glide to the next
+  const x = b * 2, i0 = Math.min(1, Math.floor(x)), f = x - i0;
+  const e = clamp((f - .2) / .6), pos = i0 + e * e * (3 - 2 * e);
+  track.style.transform = `translateX(${-pos * innerWidth}px)`;
+  panelScenes.forEach((s, i) => s.style.transform = `scale(1.12) translateX(${(pos - i) * 6}%)`);
+  const active = Math.round(pos);
+  fill.style.width = (8 + pos * 22) + '%';
+  nodes.forEach((n, i) => n.classList.toggle('on', i === active));
+  labs.forEach((l, i) => l.classList.toggle('on', i === active));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
